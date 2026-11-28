@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Custom Bingo Row Popout &amp; Tracker</title>
+  <link rel="icon" type="image/x-icon" href="https://ootbingo.github.io/bingo/lib/item-tracker/icons/ocarina.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -716,13 +717,17 @@
   <div class="app-shell" id="appShell">
     <header class="topbar">
       <div class="brand">
-        <h1>Custom Bingo Row Popout</h1>
-        <p>Configure 5 bingo goals, tracker counters &amp; 119 OoT icons, then click the popout title to launch.</p>
+        <h1 style="display: flex; align-items: center; gap: 9px;">
+          <img src="https://ootbingo.github.io/bingo/lib/item-tracker/icons/ocarina.ico" alt="" style="width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated;" />
+          <span>Custom Bingo Row Popout</span>
+        </h1>
+        <p>Configure 5 bingo goals, tracker counters, and icons, then click the popout title to launch.</p>
       </div>
-      <div class="topbar-actions">
-        <button class="btn" id="btnLoadSample" type="button">Load OoT Sample</button>
+      <div class="topbar-actions" style="align-items: center;">
+        <button class="btn" id="btnLoadSample" type="button">Load Sample</button>
         <button class="btn" id="btnResetProgress" type="button">Reset Checks</button>
         <button class="btn" id="btnJsonModal" type="button">JSON</button>
+        <button class="btn" id="btnShareLink" type="button">Copy Share Link</button>
         <button class="btn btn-primary" id="btnOpenPopout" type="button">Open Popout Window ↗</button>
       </div>
     </header>
@@ -747,17 +752,6 @@
             <label for="inputCellHeight">Cell Height (px)</label>
             <input class="input" id="inputCellHeight" type="number" min="60" max="260" step="5" />
           </div>
-        </div>
-
-        <div class="share-bar">
-          <div class="share-bar-row">
-            <button class="btn btn-sm btn-primary" id="btnShareLink" type="button">Copy Share Link</button>
-            <label class="checkbox-label" style="font-size: 0.8rem;">
-              <input type="checkbox" id="chkDirectPopout" checked />
-              <span>Open directly in Popout mode</span>
-            </label>
-          </div>
-          <div class="share-note">Click <strong>Copy Share Link</strong> to copy a compressed shareable URL for this row.</div>
         </div>
 
         <div class="goals-list" id="goalsEditor"></div>
@@ -791,7 +785,7 @@
   <div class="modal-backdrop" id="iconModal" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="iconModalTitle">Select Tracker Icon (119 OoT Icons)</h2>
+        <h2 id="iconModalTitle">Select Tracker Icon</h2>
         <button class="btn btn-sm" id="btnCloseIconModal" type="button">Close</button>
       </div>
       <div class="modal-body">
@@ -1307,14 +1301,14 @@
         const params = parseUrlParams();
         try {
           if (params.z && typeof DecompressionStream !== 'undefined') {
-            return { state: await decodeCompressedState(params.z), directPopout: params.p === '1' };
+            return { state: await decodeCompressedState(params.z), directPopout: params.p !== '0' };
           }
           if (params.c) {
-            return { state: decodeCompactState(params.c), directPopout: params.p === '1' };
+            return { state: decodeCompactState(params.c), directPopout: params.p !== '0' };
           }
           if (params.legacyConfig) {
             const decoded = JSON.parse(decodeURIComponent(atob(params.legacyConfig)));
-            return { state: normalizeState(decoded), directPopout: params.p === '1' };
+            return { state: normalizeState(decoded), directPopout: params.p !== '0' };
           }
         } catch (e) {}
         try {
@@ -1328,11 +1322,11 @@
         const params = parseUrlParams();
         try {
           if (params.c) {
-            return { state: decodeCompactState(params.c), directPopout: params.p === '1' };
+            return { state: decodeCompactState(params.c), directPopout: params.p !== '0' };
           }
           if (params.legacyConfig) {
             const decoded = JSON.parse(decodeURIComponent(atob(params.legacyConfig)));
-            return { state: normalizeState(decoded), directPopout: params.p === '1' };
+            return { state: normalizeState(decoded), directPopout: params.p !== '0' };
           }
         } catch (e) {}
         try {
@@ -1924,7 +1918,7 @@
         state = createSampleState();
         renderEditor();
         syncAllViews();
-        showToast('Loaded OoT Bingo sample row.');
+        showToast('Loaded sample row.');
       });
 
       document.getElementById('btnResetProgress').addEventListener('click', () => {
@@ -1965,8 +1959,7 @@
 
       document.getElementById('btnShareLink').addEventListener('click', async () => {
         const param = await encodeShareParam(state);
-        const direct = document.getElementById('chkDirectPopout').checked;
-        const hash = '#' + (direct ? 'p=1&' : '') + param;
+        const hash = '#' + param;
         const base = window.location.origin + window.location.pathname;
         const shareUrl = base + hash;
         try {
