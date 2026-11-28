@@ -1,0 +1,1914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Custom Bingo Row Popout &amp; Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page-bg: #111111;
+      --panel-bg: #181a1f;
+      --panel-elevated: #20232a;
+      --border-subtle: #333740;
+      --border-strong: #666666;
+      --info-text: #bec7d2;
+      --info-muted: #8a94a3;
+      --info-header: #e09456;
+      --info-emphasis: #f7e279;
+
+      /* ootbingo/bingo Row Popout defaults */
+      --row-popout-header-bg: #1448B3;
+      --row-popout-header-text: #FFFFFF;
+      --row-popout-header-hover-bg: #1b58d6;
+      --row-popout-cell-bg: #000000;
+      --row-popout-cell-text: #FFFFFF;
+      --row-popout-cell-border: #666666;
+      --row-popout-cell-green: #005511;
+      --row-popout-cell-green-hover: #007722;
+      --row-popout-cell-red: #550011;
+      --row-popout-cell-red-hover: #770022;
+      --row-popout-cell-hover: #0b1628;
+      --row-popout-star: #f7e279;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--page-bg);
+      color: var(--info-text);
+      font-family: 'Inter', 'Roboto', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+
+    .app-shell.hidden {
+      display: none;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--info-header);
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--info-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--panel-elevated);
+      color: var(--info-text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #2a2e38;
+      border-color: #4c5260;
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--row-popout-header-bg);
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--row-popout-header-hover-bg);
+      border-color: #3b82f6;
+    }
+
+    .btn-sm {
+      padding: 4px 9px;
+      font-size: 0.76rem;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--info-emphasis);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .global-settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .share-bar {
+      background: #13151a;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .share-bar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .share-note {
+      font-size: 0.75rem;
+      color: var(--info-muted);
+      line-height: 1.4;
+    }
+
+    .share-note strong {
+      color: var(--info-emphasis);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--info-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .input, .select {
+      background: #0f1115;
+      border: 1px solid var(--border-subtle);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      padding: 7px 10px;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: #3c70df;
+    }
+
+    .goals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .goal-card {
+      background: var(--panel-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .goal-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .slot-badge {
+      background: #111827;
+      border: 1px solid #374151;
+      color: var(--info-emphasis);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .goal-text-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .goal-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--info-text);
+      user-select: none;
+    }
+
+    .tracker-config-box {
+      background: #14161b;
+      border: 1px dashed #3a3f4b;
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-btn-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #0d0f12;
+      border: 1px solid #3c424f;
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .icon-btn-preview:hover {
+      border-color: #3c70df;
+    }
+
+    .icon-btn-preview img, .token-chip img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .token-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .token-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #0d0f12;
+      border: 1px solid #3c424f;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.75rem;
+      color: var(--info-text);
+    }
+
+    .token-chip button {
+      background: none;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    /* Live Popout Preview (faithful to ootbingo/bingo row-popout-styles.css) */
+    .preview-sticky {
+      position: sticky;
+      top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .popout-frame {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .row-popout.table {
+      display: grid;
+      grid-template-rows: 36px repeat(5, var(--preview-cell-height, 110px));
+      width: var(--preview-width, 240px);
+      max-width: 100%;
+      border: 1px solid var(--row-popout-cell-border);
+      background: var(--row-popout-cell-bg);
+      font-family: 'Roboto', sans-serif;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      user-select: none;
+    }
+
+    .row-popout .header {
+      background: var(--row-popout-header-bg);
+      color: var(--row-popout-header-text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 10px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--row-popout-header-bg);
+      transition: background 0.15s ease;
+      text-align: center;
+    }
+
+    .row-popout .header:hover {
+      background: var(--row-popout-header-hover-bg);
+    }
+
+    .row-popout .header .popout-glyph {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    .row-popout .goal {
+      position: relative;
+      background: var(--row-popout-cell-bg);
+      color: var(--row-popout-cell-text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.86rem;
+      line-height: 1.25;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      overflow: hidden;
+    }
+
+    .row-popout .goal:not(:last-child) {
+      border-bottom: 1px solid var(--row-popout-cell-border);
+    }
+
+    .row-popout .goal:hover {
+      background: var(--row-popout-cell-hover);
+    }
+
+    .row-popout .goal.green {
+      background: var(--row-popout-cell-green);
+    }
+
+    .row-popout .goal.green:hover {
+      background: var(--row-popout-cell-green-hover);
+    }
+
+    .row-popout .goal.red {
+      background: var(--row-popout-cell-red);
+    }
+
+    .row-popout .goal.red:hover {
+      background: var(--row-popout-cell-red-hover);
+    }
+
+    .row-popout .goal .star {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.85rem;
+      color: var(--row-popout-star);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+    }
+
+    .row-popout .goal.hide-text .goal-label {
+      display: none;
+    }
+
+    /* Tracker Counter */
+    .tracker-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+    }
+
+    .tracker-counter:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .tracker-counter img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .tracker-counter .count-val {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      min-width: 14px;
+    }
+
+    .tracker-counter .count-denom {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* Tracker Tokens */
+    .tracker-tokens {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .token-item {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      filter: grayscale(1);
+      opacity: 0.52;
+      transition: filter 0.12s ease, opacity 0.12s ease, transform 0.1s ease;
+    }
+
+    .token-item:hover {
+      transform: scale(1.08);
+    }
+
+    .token-item.checked {
+      filter: none;
+      opacity: 1;
+    }
+
+    img.icon-filtered {
+      filter: var(--icon-filter, none);
+    }
+
+    .token-item.hidden-token {
+      opacity: 0.14;
+      outline: 1px dashed #64748b;
+      border-radius: 4px;
+    }
+
+    .token-item img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+
+    .hint-box {
+      font-size: 0.78rem;
+      color: var(--info-muted);
+      line-height: 1.45;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      width: 100%;
+    }
+
+    .hint-box strong {
+      color: var(--info-text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel-bg);
+      border: 1px solid #424854;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 700px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--info-emphasis);
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .icon-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+    }
+
+    .icon-tile {
+      background: #101216;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--info-text);
+      font-size: 0.68rem;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .icon-tile:hover {
+      border-color: #3c70df;
+      background: #182235;
+      color: #ffffff;
+    }
+
+    .icon-tile img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    /* Floating In-Page Popout Fallback (used if popup window is blocked or direct popout link opened) */
+    .floating-popout-overlay {
+      position: fixed;
+      inset: 0;
+      background: #05070a;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 20px;
+      z-index: 950;
+    }
+
+    .floating-popout-overlay.open {
+      display: flex;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1e293b;
+      border: 1px solid #3b82f6;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    textarea.code-box {
+      width: 100%;
+      min-height: 180px;
+      background: #0d0f13;
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      padding: 10px;
+      border-radius: 6px;
+      resize: vertical;
+    }
+
+    .icon-fallback-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f7e279;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Custom Bingo Row Popout</h1>
+        <p>Configure 5 bingo goals, tracker counters &amp; 118 OoT icons, then click the popout title to launch.</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btnLoadSample" type="button">Load OoT Sample</button>
+        <button class="btn" id="btnResetProgress" type="button">Reset Checks</button>
+        <button class="btn" id="btnJsonModal" type="button">JSON</button>
+        <button class="btn btn-primary" id="btnOpenPopout" type="button">Open Popout Window ↗</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left: Row & Tracker Configurator -->
+      <section class="panel" aria-label="Row Configuration">
+        <div class="panel-title">
+          <span>Row &amp; Tracker Configuration</span>
+        </div>
+
+        <div class="global-settings">
+          <div class="field">
+            <label for="inputTitle">Popout Title</label>
+            <input class="input" id="inputTitle" type="text" placeholder="e.g. Row 1" />
+          </div>
+          <div class="field">
+            <label for="inputWidth">Popout Width (px)</label>
+            <input class="input" id="inputWidth" type="number" min="160" max="600" step="10" />
+          </div>
+          <div class="field">
+            <label for="inputCellHeight">Cell Height (px)</label>
+            <input class="input" id="inputCellHeight" type="number" min="60" max="260" step="5" />
+          </div>
+        </div>
+
+        <div class="share-bar">
+          <div class="share-bar-row">
+            <div class="field" style="flex: 1; min-width: 220px;">
+              <label for="inputShareBase">Hosted Base URL (optional)</label>
+              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/index.html" />
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 16px;">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-sm btn-primary" id="btnShareLink" type="button">Copy Share Link</button>
+                <label class="checkbox-label" style="font-size: 0.78rem;">
+                  <input type="checkbox" id="chkDirectPopout" checked />
+                  <span>Open directly in Popout mode</span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="share-note" id="shareNote"></div>
+        </div>
+
+        <div class="goals-list" id="goalsEditor"></div>
+      </section>
+
+      <!-- Right: Live Interactive Preview -->
+      <aside class="preview-sticky" aria-label="Live Popout Preview">
+        <div class="panel" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px;">
+          <div class="panel-title" style="width: 100%; margin-bottom: 0;">
+            <span>Live Popout Preview</span>
+            <button class="btn btn-sm" id="btnInlinePopout" type="button">Focus Mode</button>
+          </div>
+
+          <div class="popout-frame" id="previewContainer"></div>
+        </div>
+
+        <div class="hint-box">
+          <strong>Controls:</strong><br />
+          • <strong>Click Title:</strong> Opens standalone popout window<br />
+          • <strong>Left-click Cell:</strong> Neutral → Green → Red<br />
+          • <strong>Right-click Cell:</strong> Toggle ★ star<br />
+          • <strong>Counter:</strong> Left-click +1, Right-click -1<br />
+          • <strong>Tokens:</strong> Left-click check, Right-click dim/hide
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Icon Picker Modal -->
+  <div class="modal-backdrop" id="iconModal" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="iconModalTitle">Select Tracker Icon (118 OoT Icons)</h2>
+        <button class="btn btn-sm" id="btnCloseIconModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <input class="input" id="iconSearchInput" type="search" placeholder="Search icons (e.g. strength, skulltula, medallion, boots, bottle, bow, key)..." />
+        <div class="icon-grid" id="iconGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON Import/Export Modal -->
+  <div class="modal-backdrop" id="jsonModal" role="dialog" aria-modal="true" aria-labelledby="jsonModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="jsonModalTitle">Export / Import Row Configuration (JSON)</h2>
+        <button class="btn btn-sm" id="btnCloseJsonModal" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <textarea class="code-box" id="jsonTextarea"></textarea>
+        <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap;">
+          <button class="btn" id="btnCopyJson" type="button">Copy JSON</button>
+          <button class="btn btn-primary" id="btnApplyJson" type="button">Apply JSON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Page Focus / Direct Popout Overlay -->
+  <div class="floating-popout-overlay" id="focusOverlay">
+    <div id="focusPopoutContainer"></div>
+    <button class="btn" id="btnExitFocus" type="button">← Back to Editor</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const OOTBINGO_ICON_BASE = 'https://ootbingo.github.io/bingo/lib/item-tracker/icons/';
+      const OOTR_ICON_BASE = 'https://raw.githubusercontent.com/KitClement/ootrspoiler/main/public/icons/';
+      const STORAGE_KEY = 'custom_bingo_row_popout_v2';
+
+      // 84 icons from ootbingo/bingo (lib/item-tracker/icons/*.ico)
+      const OOTBINGO_ICONS = [
+        'bean', 'bigpoe', 'bk', 'bluefire', 'bluepotion', 'bolero', 'bomb', 'bombchu',
+        'boomerang', 'bottle', 'bow', 'bugs', 'bunnyhood', 'claimcheck', 'compass', 'dc',
+        'deku', 'dekushield', 'dinsfire', 'eponas', 'fairy', 'fairybow', 'faroreswind',
+        'fire', 'firearrows', 'fish', 'forest', 'ganon', 'giantsknife', 'goldrupee',
+        'goron', 'gorontunic', 'greenpotion', 'halfmilk', 'heartcontainer', 'heartpiece',
+        'hookshot', 'hoverboots', 'hylianshield', 'ice', 'icearrows', 'jabu', 'keatonmask',
+        'key', 'knuckle', 'kokiriboots', 'kokirisword', 'kokiritunic', 'lightarrows', 'map',
+        'maskoftruth', 'mastersword', 'megatonhammer', 'milk', 'minuet', 'mirrorshield',
+        'nayruslove', 'nocturne', 'nut', 'ocarina', 'poe', 'prelude', 'redpotion',
+        'requiem', 'rutosletter', 'sarias', 'serenade', 'shadow', 'silverrupee',
+        'skullmask', 'skulltula', 'slingshot', 'slot', 'song', 'spirit', 'stick',
+        'storms', 'suns', 'time', 'water', 'well', 'zl', 'zoramask', 'zoratunic'
+      ].map(name => ({ id: name, label: name, url: OOTBINGO_ICON_BASE + encodeURIComponent(name) + '.ico' }));
+
+      // 32 additional official OoT item PNG icons from KitClement/ootrspoiler (excluding randomizer-specific songs & medallions)
+      const OOTR_ITEM_NAMES = [
+        'big-poe-bottle', 'blue-fire-arrow', 'bomb-bag', 'bombchu',
+        'boomerang', 'bottle', 'bow', 'dins-fire', 'farores-wind',
+        'fire-arrows', 'goron-tunic', 'hammer', 'hookshot', 'hover-boots',
+        'iron-boots', 'kokiri-sword', 'lens-of-truth', 'light-arrows', 'longshot',
+        'mirror-shield', 'rutos-letter', 'second-hookshot',
+        'slingshot', 'trade-item', 'wallet', 'zora-tunic'
+      ];
+
+      const GANON_BASE_URL = OOTBINGO_ICON_BASE + 'ganon.ico';
+
+      const GLITCHED_GAUNTLET_ICONS = [
+        {
+          id: 'rba:black-gauntlets',
+          label: 'black-gauntlets',
+          url: GANON_BASE_URL,
+          cssFilter: 'grayscale(1) brightness(0.42) contrast(1.4)',
+          recolor: { targetH: 220, targetS: 0.08, lScale: 0.36 }
+        },
+        {
+          id: 'rba:green-gauntlets',
+          label: 'green-gauntlets',
+          url: GANON_BASE_URL,
+          cssFilter: 'hue-rotate(80deg) saturate(1.3) brightness(0.62)',
+          recolor: { targetH: 132, targetS: 0.68, lScale: 0.62 }
+        },
+        {
+          id: 'rba:bronze-gauntlets',
+          label: 'bronze-gauntlets',
+          url: GANON_BASE_URL,
+          cssFilter: 'hue-rotate(-18deg) saturate(1.2) brightness(0.72)',
+          recolor: { targetH: 28, targetS: 0.58, lScale: 0.68 }
+        },
+        {
+          id: 'rba:blue-gauntlets',
+          label: 'blue-gauntlets',
+          url: GANON_BASE_URL,
+          cssFilter: 'hue-rotate(185deg) saturate(1.5) brightness(0.82)',
+          recolor: { targetH: 215, targetS: 0.78, lScale: 0.84 }
+        }
+      ];
+
+      const WIKIBOOKS_STRENGTH_ICONS = [
+        {
+          id: 'zw:gorons-bracelet',
+          label: 'gorons-bracelet',
+          url: 'https://upload.wikimedia.org/wikibooks/en/0/0c/OoT_Goron%27s_Bracelet_icon.png'
+        },
+        {
+          id: 'zw:silver-gauntlets',
+          label: 'silver-gauntlets',
+          url: 'https://upload.wikimedia.org/wikibooks/en/8/86/OoT_Silver_Gauntlets_icon.png'
+        },
+        {
+          id: 'zw:golden-gauntlets',
+          label: 'golden-gauntlets',
+          url: GANON_BASE_URL
+        }
+      ];
+
+      const NONE_ICON_SVG = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">' +
+        '<rect x="1" y="6" width="30" height="20" rx="4" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>' +
+        '<text x="16" y="19.5" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8.5" font-weight="700" fill="#f7e279">NONE</text>' +
+        '</svg>'
+      );
+
+      const CUSTOM_UTILITY_ICONS = [
+        {
+          id: 'custom:none',
+          label: 'NONE',
+          url: 'data:image/svg+xml;utf8,' + NONE_ICON_SVG
+        }
+      ];
+
+      const OOTR_ICONS = [
+        ...OOTR_ITEM_NAMES.map(name => ({
+          id: 'ootr:item/' + name,
+          label: name,
+          url: OOTR_ICON_BASE + 'item/' + encodeURIComponent(name) + '.png'
+        })),
+        ...WIKIBOOKS_STRENGTH_ICONS,
+        ...GLITCHED_GAUNTLET_ICONS,
+        ...CUSTOM_UTILITY_ICONS
+      ];
+
+      const ALL_ICONS = [...OOTBINGO_ICONS, ...OOTR_ICONS];
+      const ICON_BY_ID = Object.fromEntries(ALL_ICONS.map(ic => [ic.id, ic]));
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (max === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        return [h * 360, s, l];
+      }
+
+      function hslToRgb(h, s, l) {
+        h /= 360;
+        if (s === 0) {
+          const v = Math.round(l * 255);
+          return [v, v, v];
+        }
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        const hue2rgb = (t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        return [
+          Math.round(hue2rgb(h + 1 / 3) * 255),
+          Math.round(hue2rgb(h) * 255),
+          Math.round(hue2rgb(h - 1 / 3) * 255)
+        ];
+      }
+
+      function buildSelectiveGauntletIcons() {
+        const baseImg = new Image();
+        baseImg.crossOrigin = 'anonymous';
+        baseImg.onload = function () {
+          const w = baseImg.naturalWidth || 32;
+          const h = baseImg.naturalHeight || 32;
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(baseImg, 0, 0, w, h);
+          let srcData;
+          try {
+            srcData = ctx.getImageData(0, 0, w, h);
+          } catch (e) {
+            return;
+          }
+          GLITCHED_GAUNTLET_ICONS.forEach(ic => {
+            const out = new ImageData(new Uint8ClampedArray(srcData.data), w, h);
+            const d = out.data;
+            for (let i = 0; i < d.length; i += 4) {
+              if (d[i + 3] < 20) continue;
+              const [hue, sat, lum] = rgbToHsl(d[i], d[i + 1], d[i + 2]);
+              // Selectively target gold/yellow pixels (30-72 deg), preserving red gem & red/brown edge bits
+              if (hue >= 30 && hue <= 72 && sat >= 0.20 && lum >= 0.18) {
+                const newL = Math.max(0.03, Math.min(0.95, lum * ic.recolor.lScale));
+                const [nr, ng, nb] = hslToRgb(ic.recolor.targetH, ic.recolor.targetS, newL);
+                d[i] = nr;
+                d[i + 1] = ng;
+                d[i + 2] = nb;
+              }
+            }
+            ctx.putImageData(out, 0, 0);
+            try {
+              ic.url = canvas.toDataURL('image/png');
+              delete ic.cssFilter;
+            } catch (e) {}
+          });
+          renderEditor();
+          syncAllViews();
+          if (document.getElementById('iconModal').classList.contains('open')) {
+            renderIconGrid(document.getElementById('iconSearchInput').value);
+          }
+        };
+        baseImg.src = GANON_BASE_URL;
+      }
+
+      function getIconMeta(id) {
+        if (!id) return null;
+        return ICON_BY_ID[id] || { id: id, label: id, url: OOTBINGO_ICON_BASE + encodeURIComponent(id) + '.ico' };
+      }
+
+      function renderIconImgHtml(meta, extraAttr) {
+        if (!meta) return '';
+        const cls = meta.cssFilter ? ' class="icon-filtered"' : '';
+        const style = meta.cssFilter ? ` style="--icon-filter: ${meta.cssFilter}"` : '';
+        const extra = extraAttr ? ' ' + extraAttr : '';
+        return `<img src="${meta.url}" alt="${escapeHtml(meta.label)}"${cls}${style}${extra} onerror="window.__onBingoIconError && window.__onBingoIconError(this, '${escapeHtml(meta.label)}')" />`;
+      }
+
+      window.__onBingoIconError = function (img, name) {
+        if (!img || img.dataset.fallbackApplied) return;
+        img.dataset.fallbackApplied = '1';
+        const doc = img.ownerDocument || document;
+        const badge = doc.createElement('span');
+        badge.className = 'icon-fallback-badge';
+        badge.textContent = String(name || '?').replace(/^(ootr:(item|reward)\/|rba:|zw:|custom:)/, '').slice(0, 4);
+        badge.title = name;
+        img.replaceWith(badge);
+      };
+
+      function createSampleState() {
+        return {
+          title: 'Row 1',
+          popoutWidth: 240,
+          popoutCellHeight: 110,
+          shareBaseUrl: '',
+          goals: [
+            {
+              id: 0,
+              text: '15 Different Skulltulas',
+              status: 'neutral',
+              starred: false,
+              trackerMode: 'counter',
+              hideText: false,
+              counter: { icon: 'skulltula', value: 0, denominator: 15, showDenominator: true },
+              tokens: { icons: ['skulltula'], checked: [false], hidden: [false] }
+            },
+            {
+              id: 1,
+              text: '3 Tunics',
+              status: 'neutral',
+              starred: false,
+              trackerMode: 'tokens',
+              hideText: true,
+              counter: { icon: 'kokiritunic', value: 0, denominator: 3, showDenominator: true },
+              tokens: {
+                icons: ['kokiritunic', 'gorontunic', 'zoratunic'],
+                checked: [false, false, false],
+                hidden: [false, false, false]
+              }
+            },
+            {
+              id: 2,
+              text: 'Colored Gauntlets',
+              status: 'neutral',
+              starred: false,
+              trackerMode: 'tokens',
+              hideText: false,
+              counter: { icon: 'rba:black-gauntlets', value: 0, denominator: 4, showDenominator: true },
+              tokens: {
+                icons: ['rba:black-gauntlets', 'rba:green-gauntlets', 'rba:bronze-gauntlets', 'rba:blue-gauntlets'],
+                checked: [false, false, false, false],
+                hidden: [false, false, false, false]
+              }
+            },
+            {
+              id: 3,
+              text: '4 Unused Keys in Forest Temple',
+              status: 'neutral',
+              starred: false,
+              trackerMode: 'tokens',
+              hideText: false,
+              counter: { icon: 'key', value: 0, denominator: 4, showDenominator: true },
+              tokens: {
+                icons: ['key', 'key', 'key', 'key'],
+                checked: [false, false, false, false],
+                hidden: [false, false, false, false]
+              }
+            },
+            {
+              id: 4,
+              text: 'Defeat Queen Gohma',
+              status: 'neutral',
+              starred: false,
+              trackerMode: 'none',
+              hideText: false,
+              counter: { icon: 'deku', value: 0, denominator: 1, showDenominator: true },
+              tokens: { icons: ['deku'], checked: [false], hidden: [false] }
+            }
+          ]
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createSampleState();
+        if (!raw || typeof raw !== 'object') return base;
+        const goals = Array.isArray(raw.goals) ? raw.goals.slice(0, 5) : [];
+        while (goals.length < 5) {
+          goals.push(base.goals[goals.length]);
+        }
+        return {
+          title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : 'Row 1',
+          popoutWidth: Math.min(600, Math.max(160, Number(raw.popoutWidth) || 240)),
+          popoutCellHeight: Math.min(260, Math.max(60, Number(raw.popoutCellHeight) || 110)),
+          shareBaseUrl: typeof raw.shareBaseUrl === 'string' ? raw.shareBaseUrl.trim() : '',
+          goals: goals.map((g, idx) => {
+            const c = g.counter || {};
+            const t = g.tokens || {};
+            const icons = Array.isArray(t.icons) && t.icons.length ? t.icons : ['skulltula'];
+            const checked = icons.map((_, i) => Boolean(t.checked && t.checked[i]));
+            const hidden = icons.map((_, i) => Boolean(t.hidden && t.hidden[i]));
+            const counterIcon = typeof c.icon === 'string' ? c.icon : 'skulltula';
+            return {
+              id: idx,
+              text: typeof g.text === 'string' ? g.text : 'Goal ' + (idx + 1),
+              status: ['neutral', 'green', 'red'].includes(g.status) ? g.status : 'neutral',
+              starred: Boolean(g.starred),
+              trackerMode: ['none', 'counter', 'tokens'].includes(g.trackerMode) ? g.trackerMode : 'none',
+              hideText: Boolean(g.hideText),
+              counter: {
+                icon: counterIcon,
+                value: Math.max(0, Number(c.value) || 0),
+                denominator: Math.max(1, Math.min(999, Number(c.denominator) || 1)),
+                showDenominator: c.showDenominator !== false
+              },
+              tokens: { icons, checked, hidden }
+            };
+          })
+        };
+      }
+
+      // Compact URL-safe base64 encoding for short share links
+      function toBase64Url(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function fromBase64Url(b64) {
+        let s = b64.replace(/-/g, '+').replace(/_/g, '/');
+        while (s.length % 4) s += '=';
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function encodeCompactState(st) {
+        const payload = {
+          g: st.goals.map(g => {
+            const m = g.trackerMode === 'counter' ? 'c' : g.trackerMode === 'tokens' ? 'k' : 'n';
+            const row = [g.text, m];
+            if (g.hideText) row.push(1);
+            else if (m !== 'n') row.push(0);
+            if (m === 'c') {
+              row.push([g.counter.icon, g.counter.denominator, g.counter.showDenominator ? 1 : 0]);
+            } else if (m === 'k') {
+              row.push(g.tokens.icons);
+            }
+            return row;
+          })
+        };
+        if (st.title && st.title !== 'Row 1') payload.t = st.title;
+        if (st.popoutWidth !== 240) payload.w = st.popoutWidth;
+        if (st.popoutCellHeight !== 110) payload.h = st.popoutCellHeight;
+        return toBase64Url(JSON.stringify(payload));
+      }
+
+      function decodeCompactState(encoded) {
+        const raw = JSON.parse(fromBase64Url(encoded));
+        const goals = (raw.g || []).slice(0, 5).map((row, idx) => {
+          const text = row[0] || '';
+          const m = row[1] === 'c' ? 'counter' : row[1] === 'k' ? 'tokens' : 'none';
+          const hideText = Boolean(row[2]);
+          const extra = row[3];
+          const counter = { icon: 'skulltula', value: 0, denominator: 1, showDenominator: true };
+          let tokens = { icons: ['skulltula'], checked: [false], hidden: [false] };
+          if (m === 'c' && Array.isArray(extra)) {
+            counter.icon = typeof extra[0] === 'string' ? extra[0] : '';
+            counter.denominator = Number(extra[1]) || 1;
+            counter.showDenominator = extra[2] !== 0;
+          } else if (m === 'k' && Array.isArray(extra)) {
+            tokens = {
+              icons: extra.length ? extra : ['skulltula'],
+              checked: extra.map(() => false),
+              hidden: extra.map(() => false)
+            };
+          }
+          return { id: idx, text, status: 'neutral', starred: false, trackerMode: m, hideText, counter, tokens };
+        });
+        return normalizeState({
+          title: raw.t || 'Row 1',
+          popoutWidth: raw.w || 240,
+          popoutCellHeight: raw.h || 110,
+          goals
+        });
+      }
+
+      function parseUrlParams() {
+        const hash = window.location.hash ? window.location.hash.slice(1) : '';
+        const search = window.location.search ? window.location.search.slice(1) : '';
+        const hp = new URLSearchParams(hash);
+        const sp = new URLSearchParams(search);
+        return {
+          c: hp.get('c') || sp.get('c'),
+          p: hp.get('p') || sp.get('p'),
+          legacyConfig: hp.get('config') || sp.get('config')
+        };
+      }
+
+      function loadInitialState() {
+        const params = parseUrlParams();
+        try {
+          if (params.c) {
+            return { state: decodeCompactState(params.c), directPopout: params.p === '1' };
+          }
+          if (params.legacyConfig) {
+            const decoded = JSON.parse(decodeURIComponent(atob(params.legacyConfig)));
+            return { state: normalizeState(decoded), directPopout: params.p === '1' };
+          }
+        } catch (e) {}
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return { state: normalizeState(JSON.parse(saved)), directPopout: false };
+        } catch (e) {}
+        return { state: createSampleState(), directPopout: false };
+      }
+
+      const init = loadInitialState();
+      let state = init.state;
+      let popoutWin = null;
+      let iconPickerCallback = null;
+      let iconPickerAllowNone = false;
+
+      function isPreviewEmbedHost() {
+        const host = window.location.hostname || '';
+        return host.includes('googleusercontent.com') || window.location.protocol === 'about:' || window.location.protocol === 'blob:';
+      }
+
+      function updateShareNote() {
+        const noteEl = document.getElementById('shareNote');
+        if (state.shareBaseUrl) {
+          noteEl.innerHTML = `Links will point to <strong>${escapeHtml(state.shareBaseUrl)}</strong> using a compact <code>#c=...</code> hash.`;
+        } else if (isPreviewEmbedHost()) {
+          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, paste the URL above.';
+        } else {
+          noteEl.innerHTML = 'Share links encode your row configuration into a compact URL hash for instant loading.';
+        }
+      }
+
+      function persistState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderEditor() {
+        document.getElementById('inputTitle').value = state.title;
+        document.getElementById('inputWidth').value = state.popoutWidth;
+        document.getElementById('inputCellHeight').value = state.popoutCellHeight;
+        document.getElementById('inputShareBase').value = state.shareBaseUrl || '';
+        updateShareNote();
+
+        const container = document.getElementById('goalsEditor');
+        container.innerHTML = '';
+
+        state.goals.forEach((goal, idx) => {
+          const card = document.createElement('div');
+          card.className = 'goal-card';
+
+          const header = document.createElement('div');
+          header.className = 'goal-card-header';
+          header.innerHTML = `
+            <span class="slot-badge">Goal ${idx + 1}</span>
+            <input class="input goal-text-input" type="text" value="${escapeHtml(goal.text)}" data-goal-text="${idx}" placeholder="Enter goal text..." />
+          `;
+          card.appendChild(header);
+
+          const controls = document.createElement('div');
+          controls.className = 'goal-controls-row';
+          controls.innerHTML = `
+            <label style="color: var(--info-muted); font-size: 0.78rem;">Tracker:</label>
+            <select class="select" style="width: auto;" data-goal-mode="${idx}">
+              <option value="none" ${goal.trackerMode === 'none' ? 'selected' : ''}>None (Text Only)</option>
+              <option value="counter" ${goal.trackerMode === 'counter' ? 'selected' : ''}>Counter</option>
+              <option value="tokens" ${goal.trackerMode === 'tokens' ? 'selected' : ''}>Icon Tokens</option>
+            </select>
+            ${goal.trackerMode !== 'none' ? `
+              <label class="checkbox-label">
+                <input type="checkbox" data-goal-hidetext="${idx}" ${goal.hideText ? 'checked' : ''} />
+                <span>Hide goal text</span>
+              </label>
+            ` : ''}
+          `;
+          card.appendChild(controls);
+
+          if (goal.trackerMode === 'counter') {
+            const cfg = document.createElement('div');
+            cfg.className = 'tracker-config-box';
+            const meta = getIconMeta(goal.counter.icon);
+            const iconBtnHtml = meta
+              ? `${renderIconImgHtml(meta)}<span>${escapeHtml(meta.label)}</span>`
+              : `<span>No Icon</span>`;
+            cfg.innerHTML = `
+              <button class="icon-btn-preview" type="button" data-pick-counter-icon="${idx}">
+                ${iconBtnHtml}
+              </button>
+              ${meta ? `<button class="btn btn-sm" type="button" title="Remove icon" data-clear-counter-icon="${idx}">No Icon</button>` : ''}
+              <label style="font-size: 0.78rem; color: var(--info-muted);">Target:</label>
+              <input class="input" style="width: 78px;" type="number" min="1" max="999" value="${goal.counter.denominator}" data-counter-denom="${idx}" />
+              <label class="checkbox-label" style="font-size: 0.8rem;">
+                <input type="checkbox" data-counter-showdenom="${idx}" ${goal.counter.showDenominator ? 'checked' : ''} />
+                <span>Show / ${goal.counter.denominator}</span>
+              </label>
+            `;
+            card.appendChild(cfg);
+          } else if (goal.trackerMode === 'tokens') {
+            const cfg = document.createElement('div');
+            cfg.className = 'tracker-config-box';
+            const chips = goal.tokens.icons.map((ic, tIdx) => {
+              const meta = getIconMeta(ic);
+              return `
+                <span class="token-chip">
+                  ${renderIconImgHtml(meta)}
+                  <span>${escapeHtml(meta.label)}</span>
+                  <button type="button" title="Remove icon" data-remove-token="${idx}:${tIdx}">&times;</button>
+                </span>
+              `;
+            }).join('');
+            cfg.innerHTML = `
+              <div class="token-chips">${chips}</div>
+              <button class="btn btn-sm" type="button" data-add-token="${idx}">+ Add Icon</button>
+            `;
+            card.appendChild(cfg);
+          }
+
+          container.appendChild(card);
+        });
+      }
+
+      function buildPopoutTableElement(targetWindow) {
+        const doc = targetWindow ? targetWindow.document : document;
+        const table = doc.createElement('div');
+        table.className = 'row-popout table';
+        table.style.setProperty('--preview-width', state.popoutWidth + 'px');
+        table.style.setProperty('--preview-cell-height', state.popoutCellHeight + 'px');
+
+        const header = doc.createElement('div');
+        header.className = 'header';
+        header.title = targetWindow ? 'Bingo Row Popout' : 'Click to open popout window';
+        header.innerHTML = `<span>${escapeHtml(state.title || 'Row 1')}</span>` +
+          (targetWindow ? '' : '<span class="popout-glyph" aria-hidden="true">↗</span>');
+        if (!targetWindow) {
+          header.addEventListener('click', () => openPopoutWindow());
+        }
+        table.appendChild(header);
+
+        state.goals.forEach((goal, idx) => {
+          const cell = doc.createElement('div');
+          cell.className = 'goal' +
+            (goal.status !== 'neutral' ? ' ' + goal.status : '') +
+            (goal.trackerMode !== 'none' && goal.hideText ? ' hide-text' : '');
+
+          if (goal.starred) {
+            const star = doc.createElement('span');
+            star.className = 'star';
+            star.textContent = '★';
+            cell.appendChild(star);
+          }
+
+          const label = doc.createElement('span');
+          label.className = 'goal-label';
+          label.textContent = goal.text || ('Goal ' + (idx + 1));
+          cell.appendChild(label);
+
+          if (goal.trackerMode === 'counter') {
+            const counterEl = doc.createElement('div');
+            counterEl.className = 'tracker-counter';
+            counterEl.title = 'Left-click: +1 | Right-click: -1';
+            const meta = getIconMeta(goal.counter.icon);
+            const imgHtml = meta
+              ? renderIconImgHtml(meta)
+              : '';
+            counterEl.innerHTML = `
+              ${imgHtml}
+              <span class="count-val">${goal.counter.value}</span>
+              ${goal.counter.showDenominator ? `<span class="count-denom">/ ${goal.counter.denominator}</span>` : ''}
+            `;
+            counterEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              goal.counter.value = goal.counter.value >= goal.counter.denominator ? 0 : goal.counter.value + 1;
+              syncAllViews();
+            });
+            counterEl.addEventListener('contextmenu', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              goal.counter.value = goal.counter.value <= 0 ? goal.counter.denominator : goal.counter.value - 1;
+              syncAllViews();
+            });
+            cell.appendChild(counterEl);
+          } else if (goal.trackerMode === 'tokens') {
+            const tokensEl = doc.createElement('div');
+            tokensEl.className = 'tracker-tokens';
+            goal.tokens.icons.forEach((ic, tIdx) => {
+              const meta = getIconMeta(ic);
+              const tok = doc.createElement('div');
+              tok.className = 'token-item' +
+                (goal.tokens.checked[tIdx] ? ' checked' : '') +
+                (goal.tokens.hidden[tIdx] ? ' hidden-token' : '');
+              tok.title = meta.label + ' (Left-click: toggle, Right-click: dim/hide)';
+              tok.innerHTML = renderIconImgHtml(meta);
+              tok.addEventListener('click', (e) => {
+                e.stopPropagation();
+                goal.tokens.checked[tIdx] = !goal.tokens.checked[tIdx];
+                syncAllViews();
+              });
+              tok.addEventListener('contextmenu', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goal.tokens.hidden[tIdx] = !goal.tokens.hidden[tIdx];
+                syncAllViews();
+              });
+              tokensEl.appendChild(tok);
+            });
+            cell.appendChild(tokensEl);
+          }
+
+          cell.addEventListener('click', () => {
+            const order = ['neutral', 'green', 'red'];
+            goal.status = order[(order.indexOf(goal.status) + 1) % order.length];
+            syncAllViews();
+          });
+
+          cell.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            goal.starred = !goal.starred;
+            syncAllViews();
+          });
+
+          table.appendChild(cell);
+        });
+
+        return table;
+      }
+
+      function renderPreview() {
+        const preview = document.getElementById('previewContainer');
+        preview.innerHTML = '';
+        preview.appendChild(buildPopoutTableElement(null));
+
+        const focusOverlay = document.getElementById('focusOverlay');
+        if (focusOverlay.classList.contains('open')) {
+          const fc = document.getElementById('focusPopoutContainer');
+          fc.innerHTML = '';
+          fc.appendChild(buildPopoutTableElement(null));
+        }
+      }
+
+      function renderPopoutWindowContent() {
+        if (!popoutWin || popoutWin.closed) return;
+        try {
+          const doc = popoutWin.document;
+          doc.title = state.title ? state.title + ' - Bingo Popout' : 'Bingo Popout';
+          const root = doc.getElementById('popoutRoot');
+          if (root) {
+            root.innerHTML = '';
+            root.appendChild(buildPopoutTableElement(popoutWin));
+          }
+        } catch (e) {}
+      }
+
+      function syncAllViews() {
+        persistState();
+        renderPreview();
+        renderPopoutWindowContent();
+      }
+
+      function openPopoutWindow() {
+        const totalHeight = 38 + state.popoutCellHeight * 5;
+        const features = `width=${state.popoutWidth},height=${totalHeight},menubar=no,toolbar=no,location=no,status=no,resizable=yes`;
+        try {
+          const win = window.open('', 'ootBingoCustomRowPopout', features);
+          if (!win) {
+            openFocusMode('Popup blocked by browser — opened in-page Focus Popout instead.');
+            return;
+          }
+          popoutWin = win;
+          const doc = win.document;
+          doc.open();
+          doc.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${escapeHtml(state.title || 'Bingo Popout')}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      color: #ffffff;
+      font-family: 'Roboto', sans-serif;
+      overflow: hidden;
+    }
+    #popoutRoot { width: 100%; height: 100%; }
+    .row-popout.table {
+      display: grid;
+      grid-template-rows: 36px repeat(5, 1fr);
+      width: 100%;
+      height: 100vh;
+      background: #000000;
+      user-select: none;
+    }
+    .row-popout .header {
+      background: #1448B3;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 10px;
+    }
+    .row-popout .goal {
+      position: relative;
+      background: #000000;
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      text-align: center;
+      font-size: 0.88rem;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .row-popout .goal:not(:last-child) { border-bottom: 1px solid #666666; }
+    .row-popout .goal:hover { background: #0b1628; }
+    .row-popout .goal.green { background: #005511; }
+    .row-popout .goal.green:hover { background: #007722; }
+    .row-popout .goal.red { background: #550011; }
+    .row-popout .goal.red:hover { background: #770022; }
+    .row-popout .goal .star {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.85rem;
+      color: #f7e279;
+      pointer-events: none;
+    }
+    .row-popout .goal.hide-text .goal-label { display: none; }
+    .tracker-counter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+    .tracker-counter img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
+    .tracker-counter .count-val { font-size: 1.05rem; font-weight: 700; }
+    .tracker-counter .count-denom { font-size: 0.88rem; color: #cbd5e1; }
+    .tracker-tokens { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px; }
+    .token-item { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; filter: grayscale(1); opacity: 0.52; }
+    .token-item.checked { filter: none; opacity: 1; }
+    img.icon-filtered { filter: var(--icon-filter, none); }
+    .token-item.hidden-token { opacity: 0.14; outline: 1px dashed #64748b; border-radius: 4px; }
+    .token-item img { width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+    .icon-fallback-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 24px; height: 24px; padding: 0 5px; border-radius: 4px;
+      background: #1e293b; border: 1px solid #475569; color: #f7e279;
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="popoutRoot"></div>
+</body>
+</html>`);
+          doc.close();
+          win.__onBingoIconError = window.__onBingoIconError;
+          renderPopoutWindowContent();
+          win.focus();
+          showToast('Opened popout window.');
+        } catch (err) {
+          openFocusMode('Opened in-page Focus Popout.');
+        }
+      }
+
+      function openFocusMode(toastMsg) {
+        document.getElementById('focusOverlay').classList.add('open');
+        renderPreview();
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function openIconPicker(allowNone, callback) {
+        iconPickerAllowNone = allowNone;
+        iconPickerCallback = callback;
+        const searchInput = document.getElementById('iconSearchInput');
+        searchInput.value = '';
+        renderIconGrid('');
+        document.getElementById('iconModal').classList.add('open');
+        searchInput.focus();
+      }
+
+      function renderIconGrid(filter) {
+        const q = filter.trim().toLowerCase();
+        const grid = document.getElementById('iconGrid');
+        const matches = ALL_ICONS.filter(ic => !q || ic.label.toLowerCase().includes(q) || ic.id.toLowerCase().includes(q));
+        let html = '';
+        if (iconPickerAllowNone && (!q || 'none'.includes(q) || 'no icon'.includes(q))) {
+          html += `
+            <button class="icon-tile" type="button" data-choose-icon="">
+              <span class="icon-fallback-badge">NONE</span>
+              <span>No Icon</span>
+            </button>
+          `;
+        }
+        html += matches.map(ic => `
+          <button class="icon-tile" type="button" data-choose-icon="${escapeHtml(ic.id)}">
+            ${renderIconImgHtml(ic, 'loading="lazy"')}
+            <span>${escapeHtml(ic.label)}</span>
+          </button>
+        `).join('');
+        grid.innerHTML = html;
+      }
+
+      // Event Listeners: Editor inputs
+      document.getElementById('inputTitle').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        syncAllViews();
+      });
+
+      document.getElementById('inputWidth').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (v >= 160 && v <= 600) {
+          state.popoutWidth = v;
+          syncAllViews();
+        }
+      });
+
+      document.getElementById('inputCellHeight').addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (v >= 60 && v <= 260) {
+          state.popoutCellHeight = v;
+          syncAllViews();
+        }
+      });
+
+      document.getElementById('inputShareBase').addEventListener('input', (e) => {
+        state.shareBaseUrl = e.target.value.trim();
+        persistState();
+        updateShareNote();
+      });
+
+      const goalsEditor = document.getElementById('goalsEditor');
+      goalsEditor.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.dataset.goalText !== undefined) {
+          state.goals[Number(t.dataset.goalText)].text = t.value;
+          syncAllViews();
+        } else if (t.dataset.counterDenom !== undefined) {
+          const idx = Number(t.dataset.counterDenom);
+          const denom = Math.max(1, Math.min(999, Number(t.value) || 1));
+          state.goals[idx].counter.denominator = denom;
+          renderEditor();
+          syncAllViews();
+        }
+      });
+
+      goalsEditor.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.goalMode !== undefined) {
+          const idx = Number(t.dataset.goalMode);
+          state.goals[idx].trackerMode = t.value;
+          renderEditor();
+          syncAllViews();
+        } else if (t.dataset.goalHidetext !== undefined) {
+          const idx = Number(t.dataset.goalHidetext);
+          state.goals[idx].hideText = t.checked;
+          syncAllViews();
+        } else if (t.dataset.counterShowdenom !== undefined) {
+          const idx = Number(t.dataset.counterShowdenom);
+          state.goals[idx].counter.showDenominator = t.checked;
+          syncAllViews();
+        }
+      });
+
+      goalsEditor.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+        if (btn.dataset.pickCounterIcon !== undefined) {
+          const idx = Number(btn.dataset.pickCounterIcon);
+          openIconPicker(true, (chosen) => {
+            state.goals[idx].counter.icon = chosen;
+            renderEditor();
+            syncAllViews();
+          });
+        } else if (btn.dataset.clearCounterIcon !== undefined) {
+          const idx = Number(btn.dataset.clearCounterIcon);
+          state.goals[idx].counter.icon = '';
+          renderEditor();
+          syncAllViews();
+        } else if (btn.dataset.addToken !== undefined) {
+          const idx = Number(btn.dataset.addToken);
+          openIconPicker(false, (chosen) => {
+            state.goals[idx].tokens.icons.push(chosen);
+            state.goals[idx].tokens.checked.push(false);
+            state.goals[idx].tokens.hidden.push(false);
+            renderEditor();
+            syncAllViews();
+          });
+        } else if (btn.dataset.removeToken !== undefined) {
+          const [gIdx, tIdx] = btn.dataset.removeToken.split(':').map(Number);
+          const toks = state.goals[gIdx].tokens;
+          if (toks.icons.length > 1) {
+            toks.icons.splice(tIdx, 1);
+            toks.checked.splice(tIdx, 1);
+            toks.hidden.splice(tIdx, 1);
+          } else {
+            showToast('Keep at least one icon in Tokens mode.');
+          }
+          renderEditor();
+          syncAllViews();
+        }
+      });
+
+      // Icon Modal
+      document.getElementById('iconSearchInput').addEventListener('input', (e) => {
+        renderIconGrid(e.target.value);
+      });
+
+      document.getElementById('iconGrid').addEventListener('click', (e) => {
+        const tile = e.target.closest('[data-choose-icon]');
+        if (!tile) return;
+        const chosen = tile.dataset.chooseIcon;
+        document.getElementById('iconModal').classList.remove('open');
+        if (iconPickerCallback) iconPickerCallback(chosen);
+      });
+
+      document.getElementById('btnCloseIconModal').addEventListener('click', () => {
+        document.getElementById('iconModal').classList.remove('open');
+      });
+
+      // Topbar & Focus Controls
+      document.getElementById('btnOpenPopout').addEventListener('click', openPopoutWindow);
+      document.getElementById('btnInlinePopout').addEventListener('click', () => openFocusMode());
+      document.getElementById('btnExitFocus').addEventListener('click', () => {
+        document.getElementById('focusOverlay').classList.remove('open');
+      });
+
+      document.getElementById('btnLoadSample').addEventListener('click', () => {
+        const prevBase = state.shareBaseUrl;
+        state = createSampleState();
+        state.shareBaseUrl = prevBase;
+        renderEditor();
+        syncAllViews();
+        showToast('Loaded OoT Bingo sample row.');
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        state.goals.forEach(g => {
+          g.status = 'neutral';
+          g.starred = false;
+          g.counter.value = 0;
+          g.tokens.checked = g.tokens.checked.map(() => false);
+          g.tokens.hidden = g.tokens.hidden.map(() => false);
+        });
+        syncAllViews();
+        showToast('Reset all goal checks and counters.');
+      });
+
+      function copyText(text, msg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+        } else {
+          fallbackCopy(text, msg);
+        }
+      }
+
+      function fallbackCopy(text, msg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(msg);
+        } catch (e) {
+          showToast('Copy failed.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('btnShareLink').addEventListener('click', () => {
+        const compact = encodeCompactState(state);
+        const direct = document.getElementById('chkDirectPopout').checked;
+        const hash = '#' + (direct ? 'p=1&' : '') + 'c=' + compact;
+        const base = state.shareBaseUrl
+          ? state.shareBaseUrl.split('#')[0].split('?')[0]
+          : window.location.origin + window.location.pathname;
+        const shareUrl = base + hash;
+        try {
+          window.history.replaceState(null, '', hash);
+        } catch (e) {}
+        if (!state.shareBaseUrl && isPreviewEmbedHost()) {
+          copyText(shareUrl, 'Copied compact link (host this HTML file for public sharing).');
+        } else {
+          copyText(shareUrl, 'Copied compact shareable link!');
+        }
+      });
+
+      // JSON Modal
+      document.getElementById('btnJsonModal').addEventListener('click', () => {
+        document.getElementById('jsonTextarea').value = JSON.stringify(state, null, 2);
+        document.getElementById('jsonModal').classList.add('open');
+      });
+
+      document.getElementById('btnCloseJsonModal').addEventListener('click', () => {
+        document.getElementById('jsonModal').classList.remove('open');
+      });
+
+      document.getElementById('btnCopyJson').addEventListener('click', () => {
+        copyText(document.getElementById('jsonTextarea').value, 'Copied JSON configuration.');
+      });
+
+      document.getElementById('btnApplyJson').addEventListener('click', () => {
+        try {
+          const parsed = JSON.parse(document.getElementById('jsonTextarea').value);
+          state = normalizeState(parsed);
+          document.getElementById('jsonModal').classList.remove('open');
+          renderEditor();
+          syncAllViews();
+          showToast('Applied JSON configuration.');
+        } catch (e) {
+          showToast('Invalid JSON format.');
+        }
+      });
+
+      // Initialize
+      buildSelectiveGauntletIcons();
+      renderEditor();
+      syncAllViews();
+      if (init.directPopout) {
+        openFocusMode();
+      }
+    })();
+  </script>
+</body>
+</html>
