@@ -717,7 +717,7 @@
     <header class="topbar">
       <div class="brand">
         <h1>Custom Bingo Row Popout</h1>
-        <p>Configure 5 bingo goals, tracker counters &amp; 118 OoT icons, then click the popout title to launch.</p>
+        <p>Configure 5 bingo goals, tracker counters &amp; 119 OoT icons, then click the popout title to launch.</p>
       </div>
       <div class="topbar-actions">
         <button class="btn" id="btnLoadSample" type="button">Load OoT Sample</button>
@@ -751,21 +751,13 @@
 
         <div class="share-bar">
           <div class="share-bar-row">
-            <div class="field" style="flex: 1; min-width: 220px;">
-              <label for="inputShareBase">Hosted Base URL (optional)</label>
-              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/ootbingorowpopout/..." />
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 16px;">
-              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn btn-sm btn-primary" id="btnShareLink" type="button">Copy Share Link</button>
-                <label class="checkbox-label" style="font-size: 0.78rem;">
-                  <input type="checkbox" id="chkDirectPopout" checked />
-                  <span>Open directly in Popout mode</span>
-                </label>
-              </div>
-            </div>
+            <button class="btn btn-sm btn-primary" id="btnShareLink" type="button">Copy Share Link</button>
+            <label class="checkbox-label" style="font-size: 0.8rem;">
+              <input type="checkbox" id="chkDirectPopout" checked />
+              <span>Open directly in Popout mode</span>
+            </label>
           </div>
-          <div class="share-note" id="shareNote"></div>
+          <div class="share-note">Click <strong>Copy Share Link</strong> to copy a compressed shareable URL for this row.</div>
         </div>
 
         <div class="goals-list" id="goalsEditor"></div>
@@ -799,7 +791,7 @@
   <div class="modal-backdrop" id="iconModal" role="dialog" aria-modal="true" aria-labelledby="iconModalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="iconModalTitle">Select Tracker Icon (118 OoT Icons)</h2>
+        <h2 id="iconModalTitle">Select Tracker Icon (119 OoT Icons)</h2>
         <button class="btn btn-sm" id="btnCloseIconModal" type="button">Close</button>
       </div>
       <div class="modal-body">
@@ -932,6 +924,11 @@
           id: 'custom:none',
           label: 'NONE',
           url: 'data:image/svg+xml;utf8,' + NONE_ICON_SVG
+        },
+        {
+          id: 'custom:door',
+          label: 'door',
+          url: 'data:image/png;base64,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'
         }
       ];
 
@@ -1063,7 +1060,6 @@
           title: 'Row 1',
           popoutWidth: 240,
           popoutCellHeight: 110,
-          shareBaseUrl: '',
           goals: [
             {
               id: 0,
@@ -1142,7 +1138,6 @@
           title: typeof raw.title === 'string' && raw.title.trim() ? raw.title : 'Row 1',
           popoutWidth: Math.min(600, Math.max(160, Number(raw.popoutWidth) || 240)),
           popoutCellHeight: Math.min(260, Math.max(60, Number(raw.popoutCellHeight) || 110)),
-          shareBaseUrl: typeof raw.shareBaseUrl === 'string' ? raw.shareBaseUrl.trim() : '',
           goals: goals.map((g, idx) => {
             const c = g.counter || {};
             const t = g.tokens || {};
@@ -1354,21 +1349,7 @@
       let iconPickerAllowNone = false;
       let swapIconMode = false;
 
-      function isPreviewEmbedHost() {
-        const host = window.location.hostname || '';
-        return host.includes('googleusercontent.com') || window.location.protocol === 'about:' || window.location.protocol === 'blob:';
-      }
 
-      function updateShareNote() {
-        const noteEl = document.getElementById('shareNote');
-        if (state.shareBaseUrl) {
-          noteEl.innerHTML = `Links will point to <strong>${escapeHtml(state.shareBaseUrl)}</strong> using a compressed <code>#z=...</code> hash.`;
-        } else if (isPreviewEmbedHost()) {
-          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, click "Copy Share Link".';
-        } else {
-          noteEl.innerHTML = 'Share links encode your row configuration into a compact URL hash for instant loading.';
-        }
-      }
 
       function persistState() {
         try {
@@ -1397,8 +1378,6 @@
         document.getElementById('inputTitle').value = state.title;
         document.getElementById('inputWidth').value = state.popoutWidth;
         document.getElementById('inputCellHeight').value = state.popoutCellHeight;
-        document.getElementById('inputShareBase').value = state.shareBaseUrl || '';
-        updateShareNote();
 
         const container = document.getElementById('goalsEditor');
         container.innerHTML = '';
@@ -1834,12 +1813,6 @@
         }
       });
 
-      document.getElementById('inputShareBase').addEventListener('input', (e) => {
-        state.shareBaseUrl = e.target.value.trim();
-        persistState();
-        updateShareNote();
-      });
-
       const goalsEditor = document.getElementById('goalsEditor');
       goalsEditor.addEventListener('input', (e) => {
         const t = e.target;
@@ -1948,9 +1921,7 @@
       });
 
       document.getElementById('btnLoadSample').addEventListener('click', () => {
-        const prevBase = state.shareBaseUrl;
         state = createSampleState();
-        state.shareBaseUrl = prevBase;
         renderEditor();
         syncAllViews();
         showToast('Loaded OoT Bingo sample row.');
@@ -1996,18 +1967,12 @@
         const param = await encodeShareParam(state);
         const direct = document.getElementById('chkDirectPopout').checked;
         const hash = '#' + (direct ? 'p=1&' : '') + param;
-        const base = state.shareBaseUrl
-          ? state.shareBaseUrl.split('#')[0].split('?')[0]
-          : window.location.origin + window.location.pathname;
+        const base = window.location.origin + window.location.pathname;
         const shareUrl = base + hash;
         try {
           window.history.replaceState(null, '', hash);
         } catch (e) {}
-        if (!state.shareBaseUrl && isPreviewEmbedHost()) {
-          copyText(shareUrl, 'Copied compact link (host this HTML file for public sharing).');
-        } else {
-          copyText(shareUrl, 'Copied compact shareable link!');
-        }
+        copyText(shareUrl, 'Copied shareable link!');
       });
 
       // JSON Modal
