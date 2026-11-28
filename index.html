@@ -753,7 +753,7 @@
           <div class="share-bar-row">
             <div class="field" style="flex: 1; min-width: 220px;">
               <label for="inputShareBase">Hosted Base URL (optional)</label>
-              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/ootbingorowpopout" />
+              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/ootbingorowpopout/..." />
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 16px;">
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -788,7 +788,8 @@
           • <strong>Left-click Cell:</strong> Neutral → Green → Red<br />
           • <strong>Right-click Cell:</strong> Toggle ★ star<br />
           • <strong>Counter:</strong> Left-click +1, Right-click -1<br />
-          • <strong>Tokens:</strong> Left-click check, Right-click dim/hide
+          • <strong>Tokens:</strong> Left-click check, Right-click dim/hide<br />
+          • <strong>Swap Icon:</strong> Shift+Click or Middle-click any icon
         </div>
       </aside>
     </div>
@@ -828,7 +829,10 @@
   <!-- In-Page Focus / Direct Popout Overlay -->
   <div class="floating-popout-overlay" id="focusOverlay">
     <div id="focusPopoutContainer"></div>
-    <button class="btn" id="btnExitFocus" type="button">← Back to Editor</button>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+      <button class="btn" id="btnToggleSwapMode" type="button" title="When enabled, clicking an icon opens the Icon Picker">Swap Icons: Off</button>
+      <button class="btn" id="btnExitFocus" type="button">← Back to Editor</button>
+    </div>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -1348,6 +1352,7 @@
       let popoutWin = null;
       let iconPickerCallback = null;
       let iconPickerAllowNone = false;
+      let swapIconMode = false;
 
       function isPreviewEmbedHost() {
         const host = window.location.hostname || '';
@@ -1510,7 +1515,7 @@
           if (goal.trackerMode === 'counter') {
             const counterEl = doc.createElement('div');
             counterEl.className = 'tracker-counter';
-            counterEl.title = 'Left-click: +1 | Right-click: -1';
+            counterEl.title = 'Left-click: +1 | Right-click: -1 | Shift/Middle-click: Swap icon';
             const meta = getIconMeta(goal.counter.icon);
             const imgHtml = meta
               ? renderIconImgHtml(meta)
@@ -1522,9 +1527,29 @@
             `;
             counterEl.addEventListener('click', (e) => {
               e.stopPropagation();
+              if (!targetWindow && (e.shiftKey || swapIconMode)) {
+                openIconPicker(true, (chosen) => {
+                  goal.counter.icon = chosen;
+                  renderEditor();
+                  syncAllViews();
+                });
+                return;
+              }
               goal.counter.value = goal.counter.value >= goal.counter.denominator ? 0 : goal.counter.value + 1;
               syncAllViews();
             });
+            if (!targetWindow) {
+              counterEl.addEventListener('auxclick', (e) => {
+                if (e.button !== 1) return;
+                e.preventDefault();
+                e.stopPropagation();
+                openIconPicker(true, (chosen) => {
+                  goal.counter.icon = chosen;
+                  renderEditor();
+                  syncAllViews();
+                });
+              });
+            }
             counterEl.addEventListener('contextmenu', (e) => {
               e.preventDefault();
               e.stopPropagation();
@@ -1541,13 +1566,33 @@
               tok.className = 'token-item' +
                 (goal.tokens.checked[tIdx] ? ' checked' : '') +
                 (goal.tokens.hidden[tIdx] ? ' hidden-token' : '');
-              tok.title = meta.label + ' (Left-click: toggle, Right-click: dim/hide)';
+              tok.title = meta.label + ' (Left-click: toggle, Right-click: dim/hide, Shift/Middle-click: swap)';
               tok.innerHTML = renderIconImgHtml(meta);
               tok.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (!targetWindow && (e.shiftKey || swapIconMode)) {
+                  openIconPicker(false, (chosen) => {
+                    goal.tokens.icons[tIdx] = chosen;
+                    renderEditor();
+                    syncAllViews();
+                  });
+                  return;
+                }
                 goal.tokens.checked[tIdx] = !goal.tokens.checked[tIdx];
                 syncAllViews();
               });
+              if (!targetWindow) {
+                tok.addEventListener('auxclick', (e) => {
+                  if (e.button !== 1) return;
+                  e.preventDefault();
+                  e.stopPropagation();
+                  openIconPicker(false, (chosen) => {
+                    goal.tokens.icons[tIdx] = chosen;
+                    renderEditor();
+                    syncAllViews();
+                  });
+                });
+              }
               tok.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -1887,7 +1932,18 @@
       // Topbar & Focus Controls
       document.getElementById('btnOpenPopout').addEventListener('click', openPopoutWindow);
       document.getElementById('btnInlinePopout').addEventListener('click', () => openFocusMode());
+      document.getElementById('btnToggleSwapMode').addEventListener('click', () => {
+        swapIconMode = !swapIconMode;
+        const btn = document.getElementById('btnToggleSwapMode');
+        btn.textContent = swapIconMode ? 'Swap Icons: On' : 'Swap Icons: Off';
+        btn.classList.toggle('btn-primary', swapIconMode);
+      });
+
       document.getElementById('btnExitFocus').addEventListener('click', () => {
+        swapIconMode = false;
+        const btn = document.getElementById('btnToggleSwapMode');
+        btn.textContent = 'Swap Icons: Off';
+        btn.classList.remove('btn-primary');
         document.getElementById('focusOverlay').classList.remove('open');
       });
 
