@@ -1212,11 +1212,11 @@
           const extra = row[3];
           const counter = { icon: 'skulltula', value: 0, denominator: 1, showDenominator: true };
           let tokens = { icons: ['skulltula'], checked: [false], hidden: [false] };
-          if (m === 'c' && Array.isArray(extra)) {
+          if (m === 'counter' && Array.isArray(extra)) {
             counter.icon = typeof extra[0] === 'string' ? extra[0] : '';
             counter.denominator = Number(extra[1]) || 1;
             counter.showDenominator = extra[2] !== 0;
-          } else if (m === 'k' && Array.isArray(extra)) {
+          } else if (m === 'tokens' && Array.isArray(extra)) {
             tokens = {
               icons: extra.length ? extra : ['skulltula'],
               checked: extra.map(() => false),
@@ -1279,7 +1279,7 @@
         if (state.shareBaseUrl) {
           noteEl.innerHTML = `Links will point to <strong>${escapeHtml(state.shareBaseUrl)}</strong> using a compact <code>#c=...</code> hash.`;
         } else if (isPreviewEmbedHost()) {
-          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, host <code>bingo-row-popout.html</code> (e.g. GitHub Pages) and paste its URL above.';
+          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, click "Copy Share Link".';
         } else {
           noteEl.innerHTML = 'Share links encode your row configuration into a compact URL hash for instant loading.';
         }
