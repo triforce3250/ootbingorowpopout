@@ -753,7 +753,7 @@
           <div class="share-bar-row">
             <div class="field" style="flex: 1; min-width: 220px;">
               <label for="inputShareBase">Hosted Base URL (optional)</label>
-              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/index.html" />
+              <input class="input" id="inputShareBase" type="url" placeholder="https://triforce3250.github.io/ootbingorowpopout" />
             </div>
             <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 16px;">
               <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1279,7 +1279,7 @@
         if (state.shareBaseUrl) {
           noteEl.innerHTML = `Links will point to <strong>${escapeHtml(state.shareBaseUrl)}</strong> using a compact <code>#c=...</code> hash.`;
         } else if (isPreviewEmbedHost()) {
-          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, paste the URL above.';
+          noteEl.innerHTML = '<strong>Note:</strong> This preview runs in a temporary embed URL that cannot be opened externally. To share with others, host <code>bingo-row-popout.html</code> (e.g. GitHub Pages) and paste its URL above.';
         } else {
           noteEl.innerHTML = 'Share links encode your row configuration into a compact URL hash for instant loading.';
         }
@@ -1898,6 +1898,19 @@
           showToast('Applied JSON configuration.');
         } catch (e) {
           showToast('Invalid JSON format.');
+        }
+      });
+
+      // Handle pasting/changing #c= or #p=1 in an already-open tab
+      window.addEventListener('hashchange', () => {
+        const next = loadInitialState();
+        state = next.state;
+        renderEditor();
+        syncAllViews();
+        if (next.directPopout) {
+          openFocusMode();
+        } else {
+          document.getElementById('focusOverlay').classList.remove('open');
         }
       });
 
